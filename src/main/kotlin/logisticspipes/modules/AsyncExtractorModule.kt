@@ -3,7 +3,11 @@ package logisticspipes.modules
 import kotlinx.coroutines.Deferred
 import logisticspipes.Configs
 import logisticspipes.interfaces.IInventoryUtil
+import logisticspipes.network.PacketHandler
+import logisticspipes.network.to_client.modules.SneakyModuleDirectionUpdatePacket
 import logisticspipes.pipes.basic.CoreRoutedPipe
+import logisticspipes.property.NullableEnumProperty
+import logisticspipes.property.Property
 import logisticspipes.routing.ServerRouter
 import logisticspipes.utils.PlayerCollectionList
 import net.minecraft.core.Direction
@@ -23,18 +27,17 @@ class AsyncExtractorModule(
 
   val localModeWatchers = PlayerCollectionList()
   private var currentJob: ExtractorJob? = null
-  
+
+  private val sneakyDirectionProp = NullableEnumProperty(null, "sneakydirection", Direction.entries.toTypedArray())
+
+  override val properties: List<Property<*>>
+    get() = listOf(sneakyDirectionProp)
 
   override var sneakyDirection: Direction?
-    get() = Direction.DOWN //sneakyDirectionProp.value
+    get() = sneakyDirectionProp.value
     set(value) {
-      //sneakyDirectionProp.value = value
-      /*MainProxy.sendToPlayerList(
-        PacketHandler.getPacket(SneakyModuleDirectionUpdate::class.java)
-          .setDirection(sneakyDirection)
-          .setModulePos(this),
-        localModeWatchers,
-      )*/
+      sneakyDirectionProp.value = value
+      PacketHandler.sendToPlayers(SneakyModuleDirectionUpdatePacket(this, value), localModeWatchers)
     }
 
   internal val serverRouter: ServerRouter?

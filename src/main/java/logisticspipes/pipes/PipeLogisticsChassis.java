@@ -1,20 +1,30 @@
 package logisticspipes.pipes;
 
+import java.util.Collections;
+import java.util.List;
+import javax.annotation.Nonnull;
+import org.apache.commons.lang3.NotImplementedException;
 import org.jetbrains.annotations.Nullable;
-import logisticspipes.fromkotlin.Adjacent;
-import logisticspipes.fromkotlin.NoAdjacent;
-import logisticspipes.fromkotlin.SingleAdjacent;
+import logisticspipes.connection.Adjacent;
+import logisticspipes.connection.NoAdjacent;
+import logisticspipes.connection.SingleAdjacent;
 import logisticspipes.modules.AsyncExtractorModule;
 import logisticspipes.modules.LogisticsModule;
 import logisticspipes.pipes.basic.CoreRoutedPipe;
 import logisticspipes.pipes.basic.CoreUnroutedPipe;
+import logisticspipes.property.AdjacentProperty;
+import logisticspipes.property.Property;
+import logisticspipes.property.PropertyHolder;
 import logisticspipes.world.level.block.entity.LogisticsGenericPipeBlockEntity;
 import net.minecraft.core.Direction;
 
-public class PipeLogisticsChassis extends CoreRoutedPipe {
+public class PipeLogisticsChassis extends CoreRoutedPipe implements PropertyHolder {
 
   //private final ChassisModule module;
   private final AsyncExtractorModule module;
+
+  private final AdjacentProperty pointedAdjacentProperty = new AdjacentProperty(this, "pointedAdjacent");
+  private final List<Property<?>> properties = Collections.singletonList(pointedAdjacentProperty);
 
   public PipeLogisticsChassis() {
     super();
@@ -24,22 +34,31 @@ public class PipeLogisticsChassis extends CoreRoutedPipe {
     this.module.registerPosition(LogisticsModule.ModulePositionType.IN_PIPE, 0);
   }
 
+  @Nonnull
   @Override
-  public ItemSendMode getItemSendMode() {
-    return ItemSendMode.NORMAL;
+  public List<Property<?>> getProperties() {
+    return this.properties;
   }
 
+  /**
+   * Returns the pointed adjacent EnumFacing or null, if this chassis does not have an attached inventory.
+   */
   @Override
-  public LogisticsModule getLogisticsModule() {
-    return this.module;
+  public Direction getPointedOrientation() {
+    return this.pointedAdjacentProperty.getDirectionOrNull();
   }
 
+  /**
+   * Returns just the adjacent this chassis points at or no adjacent.
+   */
   @Override
-  public void setBlockEntity(LogisticsGenericPipeBlockEntity<? extends CoreUnroutedPipe> blockEntity) {
-    super.setBlockEntity(blockEntity);
-    this.module.registerPosition(LogisticsModule.ModulePositionType.IN_PIPE, 0);
+  public Adjacent getAvailableAdjacent() {
+    return this.pointedAdjacentProperty.getValue();
   }
 
+  /**
+   * Updates pointedAdjacent on {@link CoreRoutedPipe}.
+   */
   @Override
   protected void updateAdjacentCache() {
     super.updateAdjacentCache();
@@ -69,35 +88,24 @@ public class PipeLogisticsChassis extends CoreRoutedPipe {
   }
 
   @Override
-  public Direction getPointedOrientation() {
-    return this.pointedAdjacentProperty.getDirectionOrNull();
+  public ItemSendMode getItemSendMode() {
+    return ItemSendMode.NORMAL;
   }
 
   @Override
-  public Adjacent getAvailableAdjacent() {
-    return this.pointedAdjacentProperty.getValue();
+  public LogisticsModule getLogisticsModule() {
+    return this.module;
   }
 
-  //TODO: Remove, here for testing
-  private final AdjacentProperty pointedAdjacentProperty = new AdjacentProperty();
+  @Override
+  public void setBlockEntity(LogisticsGenericPipeBlockEntity<? extends CoreUnroutedPipe> blockEntity) {
+    super.setBlockEntity(blockEntity);
+    this.module.registerPosition(LogisticsModule.ModulePositionType.IN_PIPE, 0);
+  }
 
 
-  static class AdjacentProperty {
-    private Adjacent value;
 
-    public void setValue(Adjacent newPointedAdjacent) {
-      value = newPointedAdjacent;
-    }
-
-    public Direction getDirectionOrNull() {
-      if (value instanceof SingleAdjacent) {
-        return ((SingleAdjacent) value).getDir();
-      }
-      return null;
-    }
-
-    public Adjacent getValue() {
-      return value;
-    }
+  public LogisticsModule getSubModule(int positionInt) {
+    throw new NotImplementedException();
   }
 }

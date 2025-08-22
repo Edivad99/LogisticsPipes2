@@ -17,10 +17,10 @@ public class BasicPipeMenu extends LogisticsPipesMenu {
     this.blockEntity = blockEntity;
     this.module = blockEntity.pipe.getLogisticsModule();
 
-    var requestedItemsInventory = this.module.getRequestedItemsInventory();
+    /*var requestedItemsInventory = this.module.getRequestedItemsInventory();
     for (int i = 0; i < requestedItemsInventory.getContainerSize(); i++) {
       this.addSlot(new PhantomSlot(requestedItemsInventory, i, 8 + i * 18, 18));
-    }
+    }*/
 
     this.addInventorySlots(inventory, 142);
   }

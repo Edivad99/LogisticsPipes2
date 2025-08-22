@@ -6,7 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-public class LogisticsPipesSlot extends Slot {
+public abstract class LogisticsPipesSlot extends Slot {
 
   @Getter
   private boolean phantom;

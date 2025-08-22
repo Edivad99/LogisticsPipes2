@@ -21,7 +21,7 @@ public class ClientManager {
   }
 
   private static void handleRegisterMenuScreens(RegisterMenuScreensEvent event) {
-    event.register(LogisticsPipesMenuTypes.BASIC_PIPE.get(), BasicPipeScreen::new);
+    event.register(LogisticsPipesMenuTypes.BASIC_PIPE_2.get(), BasicPipeScreen::new);
     event.register(LogisticsPipesMenuTypes.CHASSI_PIPE.get(), ChassiPipeScreen::new);
     event.register(LogisticsPipesMenuTypes.ITEM_SINK.get(), ItemSinkModuleScreen::new);
   }

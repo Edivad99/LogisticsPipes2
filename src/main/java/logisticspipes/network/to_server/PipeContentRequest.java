@@ -37,14 +37,14 @@ public class PipeContentRequest implements CustomPacketPayload {
     return TYPE;
   }
 
-  public static void handle(PipeContentRequest message, IPayloadContext iPayloadContext) {
+  public static void handle(PipeContentRequest message, IPayloadContext context) {
     var ref = LPTravelingItem.SERVER_LIST.get(message.travelId);
     LPTravelingItem.LPTravelingItemServer item = null;
     if (ref != null) {
       item = ref.get();
     }
     if (item != null) {
-      PacketDistributor.sendToPlayer((ServerPlayer) iPayloadContext.player(),
+      PacketDistributor.sendToPlayer((ServerPlayer) context.player(),
           new PipeContentPacket(item.getItemIdentifierStack(), item.getId()));
     }
   }

@@ -3,20 +3,24 @@ package logisticspipes.modules;
 import java.util.Collection;
 import java.util.Objects;
 import org.jetbrains.annotations.Nullable;
+import kotlin.Unit;
 import logisticspipes.LogisticsPipes;
 import logisticspipes.interfaces.ILevelProvider;
 import logisticspipes.interfaces.IPipeServiceProvider;
 import logisticspipes.interfaces.ISlotUpgradeManager;
+import logisticspipes.property.PropertyHolder;
+import logisticspipes.property.UtilKt;
 import logisticspipes.utils.SinkReply;
 import logisticspipes.utils.item.ItemIdentifier;
 import lombok.Getter;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.util.INBTSerializable;
 
-public abstract class LogisticsModule implements INBTSerializable<CompoundTag> {
+public abstract class LogisticsModule implements INBTSerializable<CompoundTag>, PropertyHolder {
 
   @Nullable
   protected ILevelProvider level;
@@ -28,6 +32,7 @@ public abstract class LogisticsModule implements INBTSerializable<CompoundTag> {
   protected ModulePositionType slot;
   @Getter
   protected int positionInt;
+  protected boolean initialized;
 
   /**
    * Registers the Inventory and ItemSender to the module
@@ -35,7 +40,7 @@ public abstract class LogisticsModule implements INBTSerializable<CompoundTag> {
    * @param level   that the module is in.
    * @param service Inventory access, power and utility functions provided by the pipe.
    */
-  public void registerHandler(ILevelProvider level, IPipeServiceProvider service) {
+  public void registerHandler(@Nullable ILevelProvider level, @Nullable IPipeServiceProvider service) {
     this.level = level;
     this.service = service;
   }
@@ -135,5 +140,33 @@ public abstract class LogisticsModule implements INBTSerializable<CompoundTag> {
    * @param itemIdentifiers the collection to add the interests to
    */
   public void collectSpecificInterests(Collection<ItemIdentifier> itemIdentifiers) {
+  }
+
+  @Override
+  public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+    var tag = new CompoundTag();
+    PropertyHolder.serializeNBT(provider, tag, this);
+    return tag;
+  }
+
+  @Override
+  public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
+    PropertyHolder.deserializeNBT(provider, tag, this);
+  }
+
+  public void finishInit() {
+    if (initialized) {
+     if (LogisticsPipes.isDebug()) {
+       throw new IllegalStateException("finishInit called on initialized " + getClass().getName());
+      }
+      return;
+    }
+    if (this.service != null) {
+      UtilKt.addObserver(getProperties(), (prop) -> {
+        this.service.setChanged();
+        return Unit.INSTANCE;
+      });
+    }
+    initialized = true;
   }
 }

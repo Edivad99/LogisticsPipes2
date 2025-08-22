@@ -1,6 +1,9 @@
 package logisticspipes.modules;
 
+import java.util.List;
+import org.jetbrains.annotations.NotNull;
 import logisticspipes.pipes.PipeLogisticsChassis;
+import logisticspipes.property.Property;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 
@@ -11,6 +14,11 @@ public class ChassisModule extends LogisticsModule {
   public ChassisModule(int moduleCount, PipeLogisticsChassis parentChassis) {
     this.parentChassis = parentChassis;
     this.registerPosition(ModulePositionType.IN_PIPE, 0);
+  }
+
+  @Override
+  public @NotNull List<@NotNull Property<?>> getProperties() {
+    return List.of();
   }
 
   @Override

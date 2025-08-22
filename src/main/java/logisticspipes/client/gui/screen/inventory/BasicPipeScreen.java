@@ -5,6 +5,7 @@ import logisticspipes.modules.ModuleItemSink;
 import logisticspipes.network.to_server.ImportItemSinkMessage;
 import logisticspipes.network.to_server.SetDefaultRouteItemSinkMessage;
 import logisticspipes.world.inventory.BasicPipeMenu;
+import logisticspipes.world.inventory.ItemSinkContainer;
 import logisticspipes.world.level.block.entity.BasicPipeBlockEntity;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -13,17 +14,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public class BasicPipeScreen extends LogisticsPipesMenuScreen<BasicPipeMenu> {
+public class BasicPipeScreen extends LogisticsPipesMenuScreen<ItemSinkContainer> {
 
   private static final ResourceLocation BACKGROUND_TEXTURE =
       LogisticsPipes.rl("textures/gui/container/itemsink.png");
   private final ModuleItemSink module;
   private final BasicPipeBlockEntity blockEntity;
 
-  public BasicPipeScreen(BasicPipeMenu menu, Inventory inventory, Component title) {
+  public BasicPipeScreen(ItemSinkContainer menu, Inventory inventory, Component title) {
     super(menu, inventory, title, 142);
-    this.blockEntity = menu.getBlockEntity();
-    this.module = menu.getModule();
+    this.blockEntity = null; //menu.getBlockEntity();
+    this.module = null; //menu.getModule();
   }
 
   @Override

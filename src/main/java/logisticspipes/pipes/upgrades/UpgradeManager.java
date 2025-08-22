@@ -148,7 +148,7 @@ public class UpgradeManager implements IPipeUpgradeManager, ISlotUpgradeManager 
 
   @Override
   public int getActionSpeedUpgrade() {
-    return 0;
+    return 2;
   }
 
   @Override

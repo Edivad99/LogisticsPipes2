@@ -27,7 +27,7 @@ public record ImportItemSinkMessage(BlockPos pos) implements CustomPacketPayload
     var player = context.player();
     var level = player.level();
     if (level.getBlockEntity(message.pos) instanceof BasicPipeBlockEntity blockEntity) {
-      blockEntity.pipe.getLogisticsModule().importFromAdjacentInventory();
+      //blockEntity.pipe.getLogisticsModule().importFromAdjacentInventory();
     }
   }
 }

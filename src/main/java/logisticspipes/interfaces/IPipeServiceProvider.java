@@ -2,7 +2,7 @@ package logisticspipes.interfaces;
 
 import org.jetbrains.annotations.Nullable;
 import logisticspipes.api.IRoutedPowerProvider;
-import logisticspipes.fromkotlin.Adjacent;
+import logisticspipes.connection.Adjacent;
 import logisticspipes.logisticspipes.IRoutedItem;
 import logisticspipes.modules.LogisticsModule;
 import logisticspipes.pipes.basic.debug.DebugLogController;

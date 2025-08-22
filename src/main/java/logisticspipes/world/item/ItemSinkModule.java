@@ -15,18 +15,18 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
-public class ItemSinkModule extends Item implements MenuProvider {
+public class ItemSinkModule extends ItemModule implements MenuProvider {
 
   private final ModuleItemSink module = new ModuleItemSink();
 
   public ItemSinkModule(Properties properties) {
-    super(properties.component(DataComponents.CONTAINER,
+    super(new Module(ModuleItemSink::new),
+        properties.component(DataComponents.CONTAINER,
         ItemContainerContents.fromItems(NonNullList.withSize(9, ItemStack.EMPTY))));
   }
 

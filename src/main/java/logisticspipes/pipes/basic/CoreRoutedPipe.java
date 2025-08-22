@@ -13,12 +13,13 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.PriorityBlockingQueue;
 import org.jetbrains.annotations.Nullable;
+import kotlin.Unit;
 import logisticspipes.Configs;
 import logisticspipes.LogisticsPipes;
 import logisticspipes.asm.te.ILPTEInformation;
-import logisticspipes.fromkotlin.Adjacent;
-import logisticspipes.fromkotlin.AdjacentFactory;
-import logisticspipes.fromkotlin.NoAdjacent;
+import logisticspipes.connection.Adjacent;
+import logisticspipes.connection.AdjacentFactory;
+import logisticspipes.connection.NoAdjacent;
 import logisticspipes.interfaces.IPipeServiceProvider;
 import logisticspipes.interfaces.IPipeUpgradeManager;
 import logisticspipes.interfaces.ISlotUpgradeManager;
@@ -29,12 +30,15 @@ import logisticspipes.logisticspipes.IRoutedItem;
 import logisticspipes.logisticspipes.ITrackStatistics;
 import logisticspipes.logisticspipes.PipeTransportLayer;
 import logisticspipes.logisticspipes.RouteLayer;
+import logisticspipes.modules.Gui;
 import logisticspipes.modules.LogisticsModule;
 import logisticspipes.particle.Particles;
 import logisticspipes.particle.PipeFXRenderHandler;
 import logisticspipes.pipes.basic.debug.DebugLogController;
 import logisticspipes.pipes.basic.debug.StatusEntry;
 import logisticspipes.pipes.upgrades.UpgradeManager;
+import logisticspipes.property.PropertyHolder;
+import logisticspipes.property.UtilKt;
 import logisticspipes.proxy.SimpleServiceLocator;
 import logisticspipes.routing.ExitRoute;
 import logisticspipes.routing.IRouter;
@@ -139,7 +143,8 @@ public abstract class CoreRoutedPipe extends CoreUnroutedPipe
       final ItemRoutingInformation polledInfo = this.inTransitToMe.poll();
       if (polledInfo != null) {
         if (LogisticsPipes.isDebug()) {
-          LogisticsPipes.LOG.info("Timed Out: " + polledInfo.getItem().getFriendlyName() + " (" + polledInfo.hashCode() + ")");
+          LogisticsPipes.LOG.info("Timed Out: {} ({})", polledInfo.getItem().getFriendlyName(),
+              polledInfo.hashCode());
         }
         debug.log("Timed Out: " + polledInfo.getItem().getFriendlyName() + " (" + polledInfo.hashCode() + ")");
       }
@@ -300,8 +305,9 @@ public abstract class CoreRoutedPipe extends CoreUnroutedPipe
 
     if (player instanceof ServerPlayer serverPlayer) {
       if (player.getMainHandItem().is(LogisticsPipesTags.Items.WRENCH)) {
-        if (container instanceof MenuProvider menuProvider) {
-          serverPlayer.openMenu(menuProvider, container.getBlockPos());
+        if (getLogisticsModule() instanceof Gui gui) {
+          gui.openMenu(serverPlayer);
+          //serverPlayer.openMenu(menuProvider, container.getBlockPos());
         }
       }
       return true;
@@ -591,7 +597,6 @@ public abstract class CoreRoutedPipe extends CoreUnroutedPipe
         .anyMatch(other.adjacent.connectedPos().keySet()::contains);
   }
 
-
   public boolean isLockedExit(Direction orientation) {
     return false;
   }
@@ -779,6 +784,22 @@ public abstract class CoreRoutedPipe extends CoreUnroutedPipe
 
   @Override
   public void readData(FriendlyByteBuf buf) {
+  }
+
+  @Override
+  public void finishInit() {
+    super.finishInit();
+    if (this.container != null) {
+      if (this instanceof PropertyHolder propertyHolder) {
+        UtilKt.addObserver(propertyHolder.getProperties(), (prop) -> {
+          setChanged();
+          return Unit.INSTANCE;
+        });
+      }
+      if (getLogisticsModule() != null) {
+        getLogisticsModule().finishInit();
+      }
+    }
   }
 
   @Override

@@ -1,5 +1,7 @@
 package logisticspipes.utils.item;
 
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Objects;
 import lombok.Getter;
 import lombok.Setter;
@@ -8,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -39,6 +42,24 @@ public class ItemIdentifierStack implements Comparable<ItemIdentifierStack> {
 
   public static ItemIdentifierStack parse(HolderLookup.Provider lookupProvider, CompoundTag tag) {
     return ItemIdentifierStack.getFromStack(ItemStack.parseOptional(lookupProvider, tag));
+  }
+
+  public static List<ItemIdentifierStack> getListFromInventory(Container inventory) {
+    return ItemIdentifierStack.getListFromInventory(inventory, false);
+  }
+
+  public static LinkedList<ItemIdentifierStack> getListFromInventory(Container inventory, boolean removeNull) {
+    var list = new LinkedList<ItemIdentifierStack>();
+    for (int i = 0; i < inventory.getContainerSize(); i++) {
+      if (inventory.getItem(i).isEmpty()) {
+        if (!removeNull) {
+          list.add(null);
+        }
+      } else {
+        list.add(ItemIdentifierStack.getFromStack(inventory.getItem(i)));
+      }
+    }
+    return list;
   }
 
   public Tag save(HolderLookup.Provider lookupProvider) {

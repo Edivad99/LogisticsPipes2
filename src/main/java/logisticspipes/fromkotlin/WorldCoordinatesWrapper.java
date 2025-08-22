@@ -2,8 +2,9 @@ package logisticspipes.fromkotlin;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.jetbrains.annotations.Nullable;
 import logisticspipes.LogisticsPipes;
-import logisticspipes.logisticspipes.LPNeighborBlockEntity;
+import logisticspipes.connection.LPNeighborBlockEntity;
 import logisticspipes.proxy.MainProxy;
 import logisticspipes.proxy.SimpleServiceLocator;
 import net.minecraft.core.BlockPos;
@@ -54,6 +55,7 @@ public class WorldCoordinatesWrapper {
     return connected;
   }
 
+  @Nullable
   public LPNeighborBlockEntity<BlockEntity> getNeighbor(Direction direction) {
     BlockEntity tileEntity = level.getBlockEntity(pos.relative(direction));
     if (tileEntity == null) {

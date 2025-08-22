@@ -1,7 +1,12 @@
 package logisticspipes.utils;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import logisticspipes.interfaces.IInventoryUtil;
 import logisticspipes.interfaces.ISpecialInsertion;
+import logisticspipes.utils.item.ItemIdentifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 
@@ -16,10 +21,107 @@ public class InventoryUtil implements IInventoryUtil, ISpecialInsertion {
   }
 
   @Override
+  public int itemCount(ItemIdentifier item) {
+    int count = 0;
+    boolean first = true;
+    for (int i = mode.getCropStart(); i < inventory.getSlots() - mode.getCropEnd(); i++) {
+      ItemStack stack = inventory.getStackInSlot(i);
+      if (stack.isEmpty() || !ItemIdentifier.get(stack).equals(item)) {
+        continue;
+      }
+      if (first) {
+        count = stack.getCount() - ((mode.isHideOnePerType() || mode.isHideOnePerStack()) ? 1 : 0);
+        first = false;
+      } else {
+        count += stack.getCount() - (mode.isHideOnePerStack() ? 1 : 0);
+      }
+    }
+    return count;
+  }
+
+  @Override
+  public Map<ItemIdentifier, Integer> getItemsAndCount() {
+    Map<ItemIdentifier, Integer> items = new LinkedHashMap<>();
+    for (int i = mode.getCropStart(); i < inventory.getSlots() - mode.getCropEnd(); i++) {
+      ItemStack stack = inventory.getStackInSlot(i);
+      if (stack.isEmpty()) {
+        continue;
+      }
+      ItemIdentifier itemId = ItemIdentifier.get(stack);
+      int stackSize = stack.getCount() - (mode.isHideOnePerStack() ? 1 : 0);
+      Integer currentSize = items.get(itemId);
+      if (currentSize == null) {
+        items.put(itemId, stackSize - (mode.isHideOnePerType() ? 1 : 0));
+      } else {
+        items.put(itemId, currentSize + stackSize);
+      }
+    }
+    return items;
+  }
+
+  @Override
+  public Set<ItemIdentifier> getItems() {
+    Set<ItemIdentifier> items = new TreeSet<>();
+    for (int i = mode.getCropStart(); i < inventory.getSlots() - mode.getCropEnd(); i++) {
+      ItemStack stack = inventory.getStackInSlot(i);
+      if (stack.isEmpty()) {
+        continue;
+      }
+      items.add(ItemIdentifier.get(stack));
+    }
+    return items;
+  }
+
+  @Override
+  public ItemStack getMultipleItems(ItemIdentifier item, int count) {
+    if (itemCount(item) < count) {
+      return ItemStack.EMPTY;
+    }
+    ItemStack outputStack = ItemStack.EMPTY;
+    boolean first = true;
+
+    for (int i = mode.getCropStart(); i < inventory.getSlots() - mode.getCropEnd() && count > 0; i++) {
+      ItemStack stack = inventory.getStackInSlot(i);
+      if (stack.isEmpty() || (stack.getCount() == 1 && mode.isHideOnePerStack()) || !ItemIdentifier.get(stack).equals(item)) {
+        continue;
+      }
+      int itemsToSplit = Math.min(count,
+          stack.getCount() - (((first && mode.isHideOnePerType()) || mode.isHideOnePerStack()) ? 1 : 0));
+      first = false;
+      if (itemsToSplit == 0) {
+        continue;
+      }
+      ItemStack removed = inventory.extractItem(i, itemsToSplit, false);
+      if (outputStack.isEmpty()) {
+        outputStack = removed;
+      } else {
+        outputStack.setCount(outputStack.getCount() + removed.getCount());
+      }
+      count -= removed.getCount();
+    }
+    return outputStack;
+  }
+
+  //Ignores slot/item hiding
+  @Override
+  public boolean containsUndamagedItem(ItemIdentifier item) {
+    for (int i = 0; i < inventory.getSlots(); i++) {
+      ItemStack stack = inventory.getStackInSlot(i);
+      if (stack.isEmpty()) {
+        continue;
+      }
+      if (ItemIdentifier.get(stack).getUndamaged().equals(item)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @Override
   public int roomForItem(ItemStack stack) {
     // Special casing for "unlimited" storage items
-    if (this.inventory.getSlots() == 1 && this.inventory.getSlotLimit(0) == Integer.MAX_VALUE) {
-      ItemStack content = this.inventory.extractItem(0, Integer.MAX_VALUE, true);
+    if (inventory.getSlots() == 1 && inventory.getSlotLimit(0) == Integer.MAX_VALUE) {
+      ItemStack content = inventory.extractItem(0, Integer.MAX_VALUE, true);
       if (content.isEmpty()) {
         return Integer.MAX_VALUE;
       }
@@ -27,10 +129,10 @@ public class InventoryUtil implements IInventoryUtil, ISpecialInsertion {
     }
 
     int totalRoom = 0;
-    for (int i = 0; i < this.inventory.getSlots() && stack.getCount() > totalRoom; i++) {
+    for (int i = 0; i < inventory.getSlots() && stack.getCount() > totalRoom; i++) {
       // stack.copy() because other BlockEntities might modify stack.
       // "This must not be modified by the item handler." lol
-      ItemStack leftover = this.inventory.insertItem(i, stack.copy(), true);
+      ItemStack leftover = inventory.insertItem(i, stack.copy(), true);
       totalRoom += stack.getCount() - leftover.getCount();
     }
     return totalRoom;

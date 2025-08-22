@@ -41,7 +41,7 @@ public class PipeContentPacket implements CustomPacketPayload {
     return TYPE;
   }
 
-  public static void handle(PipeContentPacket message, IPayloadContext iPayloadContext) {
+  public static void handle(PipeContentPacket message, IPayloadContext context) {
     var ref = LPTravelingItem.CLIENT_LIST.get(message.travelId);
     LPTravelingItem.LPTravelingItemClient content = null;
     if (ref != null) {

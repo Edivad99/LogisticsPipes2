@@ -2,7 +2,12 @@ package logisticspipes.utils.item;
 
 
 import java.util.Objects;
+import org.apache.commons.lang3.NotImplementedException;
+import org.jetbrains.annotations.Nullable;
 import lombok.Getter;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +25,15 @@ import net.minecraft.world.level.Level;
 @Getter
 public final class ItemIdentifier implements Comparable<ItemIdentifier> {
 
+  public static final StreamCodec<RegistryFriendlyByteBuf, ItemIdentifier> STREAM_CODEC =
+      StreamCodec.composite(
+          ByteBufCodecs.INT, itemIdentifier -> Item.getId(itemIdentifier.item),
+          i -> new ItemIdentifier(Item.byId(i)));
+
   private final Item item;
+  @Nullable
+  private ItemIdentifier IgnoringDamage;
+  private int maxStackSize = 0;
 
   public ItemIdentifier(Item item) {
     this.item = item;
@@ -36,7 +49,6 @@ public final class ItemIdentifier implements Comparable<ItemIdentifier> {
   }
 
   public ItemStack makeNormalStack(int stackSize) {
-    //TODO: Add components
     return new ItemStack(this.item, stackSize);
   }
 
@@ -75,5 +87,45 @@ public final class ItemIdentifier implements Comparable<ItemIdentifier> {
   @Override
   public int hashCode() {
     return Objects.hash(item);
+  }
+
+  public ItemIdentifier getUndamaged() {
+    if (this.IgnoringDamage == null) {
+      var stack = this.makeNormalStack(1);
+      if (!stack.isDamageableItem()) {
+        this.IgnoringDamage = this;
+      } else {
+        stack.setDamageValue(0);
+        this.IgnoringDamage = ItemIdentifier.get(stack);
+      }
+    }
+    return this.IgnoringDamage;
+  }
+
+  public ItemIdentifier getIgnoringData() {
+    throw new NotImplementedException();
+    //return null;
+  }
+
+  public ItemIdentifier getIgnoringDataComponents() {
+    //Ex getIgnoringNBT
+    throw new NotImplementedException();
+    //return null;
+  }
+
+  public int getMaxStackSize() {
+    if (this.maxStackSize == 0) {
+      var itemStack = this.makeNormalStack(1);
+      var size = itemStack.getMaxStackSize();
+      if (itemStack.isDamageableItem() && itemStack.isDamaged()) {
+        size = 1;
+      }
+      this.maxStackSize = size;
+    }
+    return this.maxStackSize;
+  }
+
+  public ItemIdentifierStack makeStack(int stackSize) {
+    return new ItemIdentifierStack(this, stackSize);
   }
 }

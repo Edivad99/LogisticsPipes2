@@ -14,6 +14,7 @@ public class SparkParticleRenderType implements ParticleRenderType {
 
   static final SparkParticleRenderType SPARK_PARTICLE_RENDER_TYPE = new SparkParticleRenderType();
 
+  @SuppressWarnings("deprecation")
   @Override
   public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
     RenderSystem.depthMask(false);

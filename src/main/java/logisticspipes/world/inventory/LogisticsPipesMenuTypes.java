@@ -1,17 +1,29 @@
 package logisticspipes.world.inventory;
 
 import logisticspipes.LogisticsPipes;
+import logisticspipes.modules.LogisticsModule;
+import logisticspipes.modules.ModuleItemSink;
+import logisticspipes.network.to_client.CoordinatesPacket;
+import logisticspipes.network.to_client.container.ItemSinkSlot;
+import logisticspipes.pipes.PipeLogisticsChassis;
+import logisticspipes.pipes.basic.CoreRoutedPipe;
+import logisticspipes.property.layer.PropertyLayer;
+import logisticspipes.property.layer.SimplePropertyOverlay;
 import logisticspipes.utils.item.ModuleInventory;
 import logisticspipes.world.inventory.item.ItemSinkModuleMenu;
 import logisticspipes.world.level.block.entity.BasicPipeBlockEntity;
 import logisticspipes.world.level.block.entity.ChassiPipeBlockEntity;
+import logisticspipes.world.level.block.entity.LogisticsGenericPipeBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.IContainerFactory;
@@ -30,6 +42,11 @@ public class LogisticsPipesMenuTypes {
   public static final DeferredHolder<MenuType<?>, MenuType<BasicPipeMenu>> BASIC_PIPE =
       deferredRegister.register("basic_pipe",
           () -> blockEntityMenu(BasicPipeBlockEntity.class, BasicPipeMenu::new));
+
+  public static final DeferredHolder<MenuType<?>, MenuType<ItemSinkContainer>> BASIC_PIPE_2 =
+      deferredRegister.register("basic_pipe_2", () -> new MenuType<>(
+          (IContainerFactory<ItemSinkContainer>) (id, inventory, buf) ->
+              new ItemSinkSlot(buf).getContainer(id, inventory.player), FeatureFlags.DEFAULT_FLAGS));
 
   public static final DeferredHolder<MenuType<?>, MenuType<ChassiPipeMenu>> CHASSI_PIPE =
       deferredRegister.register("chassi_pipe",

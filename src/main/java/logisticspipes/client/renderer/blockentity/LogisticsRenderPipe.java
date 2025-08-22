@@ -136,7 +136,7 @@ public class LogisticsRenderPipe implements BlockEntityRenderer<LogisticsGeneric
         continue;
       }
       doRenderItem(poseStack, bufferSource, item.getA().makeNormalStack(),
-          x + pos.getXDouble(), y + pos.getYDouble(), z + pos.getZDouble(),
+          pos.getXDouble(), pos.getYDouble(), pos.getZDouble(),
           packedLight, 0.25F);
       count++;
       if(count >= 27) {

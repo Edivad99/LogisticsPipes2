@@ -2,6 +2,7 @@ package logisticspipes.logisticspipes;
 
 import java.util.LinkedList;
 import org.jetbrains.annotations.Nullable;
+import logisticspipes.connection.NeighborBlockEntity;
 import logisticspipes.fromkotlin.WorldCoordinatesWrapper;
 import logisticspipes.pipes.basic.CoreRoutedPipe;
 import logisticspipes.routing.IRouter;
